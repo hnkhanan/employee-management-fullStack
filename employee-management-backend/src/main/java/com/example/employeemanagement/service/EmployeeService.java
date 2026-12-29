@@ -41,6 +41,7 @@ public class EmployeeService {
         return employeeRepository.save(employee);
     }
 
+    //for delet emp
     public void deleteEmployee(Long id) {
         employeeRepository.deleteById(id);
     }
