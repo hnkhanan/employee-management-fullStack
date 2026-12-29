@@ -2,7 +2,7 @@
 <section class="summary-card" aria-label="Employee count"><div class="summary-icon">♙</div><div><span class="summary-label">TEAM MEMBERS</span><strong>{{ employees().length }}</strong></div><span class="summary-note">in your directory</span></section>
 <section class="directory-card">
   <div class="directory-header"><div><h2>All employees</h2><p>Your team directory and contact details</p></div><label class="search-box"><span>⌕</span><input type="search" placeholder="Search employees..." [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" aria-label="Search employees"></label></div>
-  <div *ngIf="errorMessage()" class="notice notice-error" role="alert">{{ errorMessage() }} <button type="button" (click)="loadEmployees()">Try again</button></div>
+  <div *ngIf="errorMessage()" class="notice notice-error" role="alert">{{ errorMessage() }} <button type="button" (click)="retryErrorAction()">Try again</button></div>
   <div class="table-wrap"><table><thead><tr><th>EMPLOYEE</th><th>EMAIL ADDRESS</th><th>EMPLOYEE ID</th><th class="actions-heading">ACTIONS</th></tr></thead><tbody>
     <tr *ngIf="loading()"><td colspan="4" class="state-cell"><span class="loader"></span> Loading your team...</td></tr>
     <tr *ngIf="!loading() && !errorMessage() && filteredEmployees().length === 0"><td colspan="4" class="state-cell"><div class="empty-mark">⌕</div><strong>{{ searchTerm() ? 'No matching employees' : 'Your directory is empty' }}</strong><span>{{ searchTerm() ? 'Try another name or email.' : 'Add your first team member to get started.' }}</span><a *ngIf="!searchTerm()" routerLink="/employees/new" class="empty-link">Add an employee →</a></td></tr>
