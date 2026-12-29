@@ -93,6 +93,7 @@ export class EmployeeList implements OnInit {
     });
   }
 
+  // delet employee
   editEmployee(employee: Employee): void {
     this.selectedEmployeeId = employee.id!;
     this.employeeForm.patchValue({
