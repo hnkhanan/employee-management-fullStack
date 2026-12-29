@@ -1,0 +1,26 @@
+
+# Angular and Node.js
+node_modules/
+dist/
+.angular/
+.npm/
+
+# Java and Spring Boot
+target/
+*.class
+
+# Protect database credentials
+employee-management-backend/src/main/resources/application.properties
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# IDE files
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
