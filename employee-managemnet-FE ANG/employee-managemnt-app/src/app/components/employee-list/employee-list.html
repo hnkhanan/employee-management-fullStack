@@ -1,50 +1,11 @@
-<h2>Employee Management</h2>
-
-<h2>Add New Employee</h2>
-
-<form [formGroup]="employeeForm" (ngSubmit)="saveEmployee()">
-
-  <div>
-    <label>First Name:</label>
-    <input type="text" formControlName="firstName">
-  </div>
-
-  <div>
-    <label>Last Name:</label>
-    <input type="text" formControlName="lastName">
-  </div>
-
-  <div>
-    <label>Email:</label>
-    <input type="email" formControlName="email">
-  </div>
-
-  <button type="submit" [disabled]="employeeForm.invalid">
-    Save Employee
-  </button>
-
-</form>
-<table border="1">
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>First Name</th>
-      <th>Last Name</th>
-      <th>Email</th>
-      <th>Actions</th>
-    </tr>
-  </thead>
-
-  <tbody>
-    <tr *ngFor="let employee of employees">
-      <td>{{ employee.id }}</td>
-      <td>{{ employee.firstName }}</td>
-      <td>{{ employee.lastName }}</td>
-      <td>{{ employee.email }}</td>
-      <td>
-        <button (click)="editEmployee(employee)">Edit</button>
-        <button (click)="deleteEmployee(employee.id!)">Delete</button>
-      </td>
-    </tr>
-  </tbody>
-</table>
+<div class="page-heading"><div><div class="eyebrow">DIRECTORY</div><h1>Employees</h1><p class="page-subtitle">Manage the people on your team.</p></div><a mat-flat-button class="button button-primary" routerLink="/employees/new"><span class="button-plus">+</span> Add employee</a></div>
+<section class="summary-card" aria-label="Employee count"><div class="summary-icon">♙</div><div><span class="summary-label">TEAM MEMBERS</span><strong>{{ employees().length }}</strong></div><span class="summary-note">in your directory</span></section>
+<section class="directory-card">
+  <div class="directory-header"><div><h2>All employees</h2><p>Your team directory and contact details</p></div><label class="search-box"><span>⌕</span><input type="search" placeholder="Search employees..." [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" aria-label="Search employees"></label></div>
+  <div *ngIf="errorMessage()" class="notice notice-error" role="alert">{{ errorMessage() }} <button type="button" (click)="loadEmployees()">Try again</button></div>
+  <div class="table-wrap"><table><thead><tr><th>EMPLOYEE</th><th>EMAIL ADDRESS</th><th>EMPLOYEE ID</th><th class="actions-heading">ACTIONS</th></tr></thead><tbody>
+    <tr *ngIf="loading()"><td colspan="4" class="state-cell"><span class="loader"></span> Loading your team...</td></tr>
+    <tr *ngIf="!loading() && !errorMessage() && filteredEmployees().length === 0"><td colspan="4" class="state-cell"><div class="empty-mark">⌕</div><strong>{{ searchTerm() ? 'No matching employees' : 'Your directory is empty' }}</strong><span>{{ searchTerm() ? 'Try another name or email.' : 'Add your first team member to get started.' }}</span><a *ngIf="!searchTerm()" routerLink="/employees/new" class="empty-link">Add an employee →</a></td></tr>
+    <tr *ngFor="let employee of filteredEmployees(); trackBy: trackById"><td><div class="employee-cell"><span class="employee-avatar">{{ initials(employee) }}</span><span class="employee-name">{{ employee.firstName }} {{ employee.lastName }}</span></div></td><td class="email-cell">{{ employee.email }}</td><td class="id-cell">{{ employee.id ? 'EMP-' + employee.id.toString().padStart(4, '0') : '—' }}</td><td class="actions-cell"><a mat-button class="row-action" [routerLink]="['/employees', employee.id, 'edit']" [attr.aria-label]="'Edit ' + employee.firstName + ' ' + employee.lastName" title="Edit">Edit</a><button mat-button class="row-action delete-action" type="button" (click)="deleteEmployee(employee)" [disabled]="deletingId() === employee.id" [attr.aria-label]="'Delete ' + employee.firstName + ' ' + employee.lastName" title="Delete">{{ deletingId() === employee.id ? 'Deleting...' : 'Delete' }}</button></td></tr>
+  </tbody></table></div><div class="directory-footer"><span>Showing <strong>{{ filteredEmployees().length }}</strong> of <strong>{{ employees().length }}</strong> employees</span><span>Updated from your workspace</span></div>
+</section>

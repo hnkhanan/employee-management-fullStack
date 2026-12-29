@@ -1,2 +1,21 @@
-<app-employee-list></app-employee-list>
-<router-outlet />
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/employees" aria-label="PeopleDesk home">
+      <span class="brand-mark">P</span><span>people<span class="brand-light">desk</span></span>
+    </a>
+    <div class="workspace-label">WORKSPACE</div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a routerLink="/employees" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span class="nav-icon">[=]</span>Employees</a>
+      <a routerLink="/employees/new" routerLinkActive="active"><span class="nav-icon">+</span>Add employee</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="help-card"><span class="help-icon">?</span><div><strong>Need a hand?</strong><small>Contact your workspace admin</small></div></div>
+      <div class="profile"><span class="avatar avatar-admin">AD</span><div class="profile-copy"><strong>Workspace Admin</strong><small>Administrator</small></div><span class="more">...</span></div>
+    </div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><div class="crumb"><span>Workspace</span><b>/</b><strong>People</strong></div><div class="top-actions"><span class="today">People operations</span><span class="top-avatar">AD</span></div></header>
+    <section class="page-content"><router-outlet /></section>
+    <footer class="app-footer"><span>PEOPLEDESK</span><span>People operations, made simpler.</span></footer>
+  </main>
+</div>

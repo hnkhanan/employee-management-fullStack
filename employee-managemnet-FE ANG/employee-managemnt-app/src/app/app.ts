@@ -1,13 +1,11 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { EmployeeList } from './components/employee-list/employee-list';
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
-  imports: [RouterOutlet,EmployeeList],
   selector: 'app-root',
-  styleUrl: './app.css',
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, MatButtonModule],
   templateUrl: './app.html',
+  styleUrl: './app.css',
 })
-export class App {
-  protected readonly title = signal('employee-managemnt-app');
-}
+export class App {}

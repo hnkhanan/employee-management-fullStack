@@ -1,105 +1,55 @@
-import { Component, OnInit,ChangeDetectorRef } from '@angular/core';
-import { EmployeeService } from '../../services/employee';
-import { Employee } from '../../models/employee';
 import { CommonModule } from '@angular/common';
-import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Component, computed, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
+import { Employee } from '../../models/employee';
+import { EmployeeService } from '../../services/employee';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize, TimeoutError, timeout } from 'rxjs';
 @Component({
-  imports: [CommonModule,ReactiveFormsModule],
   selector: 'app-employee-list',
-  styleUrl: './employee-list.css',
+  imports: [CommonModule, FormsModule, RouterLink, MatButtonModule],
   templateUrl: './employee-list.html',
+  styleUrl: './employee-list.css',
 })
-
 export class EmployeeList implements OnInit {
-  
-  employees: Employee[] = [];
-  selectedEmployeeId: number | null = null;
-  constructor(private employeeService: EmployeeService,
-     private cdr: ChangeDetectorRef
-  ) {
-
-
-  }
-  ngOnInit(): void {
-    this.loadEmployees();
-  }
-
-  employeeForm = new FormGroup({
-  firstName: new FormControl('', Validators.required),
-  lastName: new FormControl('', Validators.required),
-  email: new FormControl('', [Validators.required, Validators.email])
-});
-
-  loadEmployees() {
-    this.employeeService.getAllEmployees().subscribe({
-      next: (data) => {
-        this.employees = data;
-        this.cdr.detectChanges();
-        console.log('Latest employees from API:', data);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly employees = signal<Employee[]>([]);
+  readonly searchTerm = signal('');
+  readonly loading = signal(true);
+  readonly errorMessage = signal('');
+  readonly deletingId = signal<number | null>(null);
+  readonly filteredEmployees = computed(() => {
+    const query = this.searchTerm().trim().toLowerCase();
+    return this.employees().filter((employee) => `${employee.firstName} ${employee.lastName} ${employee.email}`.toLowerCase().includes(query));
+  });
+  constructor(private readonly employeeService: EmployeeService) {}
+  ngOnInit(): void { this.loadEmployees(); }
+  loadEmployees(): void {
+    this.loading.set(true);
+    this.errorMessage.set('');
+    this.employeeService.getAllEmployees().pipe(
+      timeout({ first: 12000 }),
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.loading.set(false); }),
+    ).subscribe({
+      next: (employees) => { this.employees.set(employees ?? []); },
+      error: (error: unknown) => {
+        this.errorMessage.set(error instanceof TimeoutError
+          ? 'The employee request took too long. Check that the backend is running, then try again.'
+          : 'Couldn’t load employees. Check that the backend is running, then try again.');
       },
-      error: (err) => {
-        console.error('Error fetching employees', err);
-      }
     });
   }
-
-  saveEmployee(): void {
-    if (this.employeeForm.invalid) {
-      return;
-    }
-    const employee = this.employeeForm.value as Employee;
-    if (this.selectedEmployeeId !== null) {
-      this.employeeService.updateEmployee(this.selectedEmployeeId,
-        employee).subscribe({
-          next: () => {
-            console.log('Employee updated successfully');
-            this.loadEmployees();
-            this.employeeForm.reset();
-            this.selectedEmployeeId = null;
-          },
-          error: (err) => {
-            console.error('Error updating employee', err);
-          }
-
-        })
-    }
-    else {
-      this.employeeService.saveEmployee(employee as Employee).subscribe({
-        next: (data) => {
-          console.log('Employee saved successfully', data);
-          this.loadEmployees();
-          this.employeeForm.reset();
-        },
-        error: (err) => {
-          console.error('Error saving employee', err);
-        }
-      });
-    }
-
-
-
-
-  }
-
-  deleteEmployee(id: number): void {
-    this.employeeService.deleteEmployee(id).subscribe({
-      next: () => {
-        console.log('Employee deleted successfully');
-        this.loadEmployees();
-      },
-      error: (err) => {
-        console.error('Error deleting employee', err);
-      }
+  deleteEmployee(employee: Employee): void {
+    if (employee.id === undefined || !window.confirm(`Delete ${employee.firstName} ${employee.lastName}? This can’t be undone.`)) return;
+    this.deletingId.set(employee.id);
+    this.employeeService.deleteEmployee(employee.id).subscribe({
+      next: () => { this.employees.update((items) => items.filter((item) => item.id !== employee.id)); this.deletingId.set(null); },
+      error: () => { this.errorMessage.set('The employee could not be deleted. Please try again.'); this.deletingId.set(null); },
     });
   }
-
-  // delet employee
-  editEmployee(employee: Employee): void {
-    this.selectedEmployeeId = employee.id!;
-    this.employeeForm.patchValue({
-      firstName: employee.firstName,
-      lastName: employee.lastName,
-      email: employee.email
-    });
-  }
+  initials(employee: Employee): string { return `${employee.firstName?.[0] ?? ''}${employee.lastName?.[0] ?? ''}`.toUpperCase(); }
+  trackById(_index: number, employee: Employee): number | string { return employee.id ?? employee.email; }
 }

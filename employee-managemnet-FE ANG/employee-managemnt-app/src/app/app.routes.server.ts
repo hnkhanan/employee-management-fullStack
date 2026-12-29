@@ -1,6 +1,9 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 
 export const serverRoutes: ServerRoute[] = [
+  { path: 'employees/:id/edit', renderMode: RenderMode.Server },
+  { path: 'employees/new', renderMode: RenderMode.Server },
+  { path: 'employees', renderMode: RenderMode.Server },
   {
     path: '**',
     renderMode: RenderMode.Prerender
