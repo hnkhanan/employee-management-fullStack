@@ -18,6 +18,9 @@ public class EmployeeService {
     }
 
     public Employee saveEmployee(Employee employee) {
+        if (employeeRepository.existsByEmail(employee.getEmail())) {
+            throw new DuplicateEmployeeEmailException(employee.getEmail());
+        }
         return employeeRepository.save(employee);
     }
 
@@ -29,20 +32,30 @@ public class EmployeeService {
         return employeeRepository.findById(id);
     }
 
-    public Employee updateEmployee(Long id, Employee employeeDetails) {
+    public Optional<Employee> updateEmployee(Long id, Employee employeeDetails) {
+        Optional<Employee> existingEmployee = employeeRepository.findById(id);
+        if (existingEmployee.isEmpty()) {
+            return Optional.empty();
+        }
 
-        Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found with id: " + id));
+        if (employeeRepository.existsByEmailAndIdNot(employeeDetails.getEmail(), id)) {
+            throw new DuplicateEmployeeEmailException(employeeDetails.getEmail());
+        }
+
+        Employee employee = existingEmployee.get();
 
         employee.setFirstName(employeeDetails.getFirstName());
         employee.setLastName(employeeDetails.getLastName());
         employee.setEmail(employeeDetails.getEmail());
 
-        return employeeRepository.save(employee);
+        return Optional.of(employeeRepository.save(employee));
     }
 
-    //for delet emp
-    public void deleteEmployee(Long id) {
+    public boolean deleteEmployee(Long id) {
+        if (!employeeRepository.existsById(id)) {
+            return false;
+        }
         employeeRepository.deleteById(id);
+        return true;
     }
 }
